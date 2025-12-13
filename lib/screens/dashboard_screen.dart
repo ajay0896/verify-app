@@ -63,6 +63,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildHeader() {
     return Container(
       color: Colors.white,
+      margin: const EdgeInsets.symmetric(vertical: 16.0),
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
       child: Row(
         children: [
