@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:verify_certif_app/utils/constants.dart';
 import 'package:verify_certif_app/widgets/bottom_nav_bar.dart';
+import 'package:verify_certif_app/services/auth_service.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -12,6 +13,52 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedNavIndex = 0;
+  String _userFullName = 'User';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserInfo();
+  }
+
+  Future<void> _loadUserInfo() async {
+    final user = await AuthService.getSavedUser();
+    if (user != null && mounted) {
+      setState(() {
+        _userFullName = user['full_name'] ?? 'User';
+      });
+    }
+  }
+
+  Future<void> _handleLogout() async {
+    // Show confirmation dialog
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text('Logout', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+        content: const Text('Are you sure you want to logout?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await AuthService.logout();
+      if (mounted) {
+        Navigator.of(context).pushReplacementNamed('/login');
+      }
+    }
+  }
 
   void _onQRScanTapped() {
     // Navigate to QR Scanner screen
@@ -93,7 +140,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'John Doe',
+                  _userFullName,
                   style: AppTextStyles.heading.copyWith(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -102,6 +149,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
+          ),
+          // Logout Button
+          IconButton(
+            onPressed: _handleLogout,
+            icon: const Icon(Icons.logout),
+            color: AppColors.primary,
+            tooltip: 'Logout',
           ),
         ],
       ),

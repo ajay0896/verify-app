@@ -5,13 +5,19 @@ import 'package:verify_certif_app/screens/qr_scanner_screen.dart';
 import 'package:verify_certif_app/screens/certificate_detail_screen_v2.dart';
 import 'package:verify_certif_app/screens/wallet_screen.dart';
 import 'package:verify_certif_app/models/certificate.dart';
+import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const MainApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final initialRoute = prefs.getInt('user_id') != null ? '/dashboard' : '/login';
+  runApp(MainApp(initialRoute: initialRoute));
 }
 
 class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+  final String initialRoute;
+  const MainApp({super.key, required this.initialRoute});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +28,7 @@ class MainApp extends StatelessWidget {
         useMaterial3: true,
         primaryColor: const Color(0xFF5865F2),
       ),
-      initialRoute: '/login',
+      initialRoute: initialRoute,
       routes: {
         '/login': (context) => const LoginScreen(),
         '/dashboard': (context) => const DashboardScreen(),
