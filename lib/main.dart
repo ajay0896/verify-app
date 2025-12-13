@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:verify_certif_app/screens/login_screen.dart';
+import 'package:verify_certif_app/screens/dashboard_screen.dart';
+import 'package:verify_certif_app/screens/qr_scanner_screen.dart';
+import 'package:verify_certif_app/screens/certificate_detail_screen.dart';
+import 'package:verify_certif_app/models/certificate.dart';
+
+void main() {
+  runApp(const MainApp());
+}
+
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'CertiVerify',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        primaryColor: const Color(0xFF5865F2),
+      ),
+      initialRoute: '/login',
+      routes: {
+        '/login': (context) => const LoginScreen(),
+        '/dashboard': (context) => const DashboardScreen(),
+        '/qr-scanner': (context) => const QRScannerScreen(),
+      },
+      onGenerateRoute: (settings) {
+        // Handle dynamic routes with arguments
+        if (settings.name == '/certificate-detail') {
+          final certificate = settings.arguments as Certificate;
+          return MaterialPageRoute(
+            builder: (context) =>
+                CertificateDetailScreen(certificate: certificate),
+          );
+        }
+        return null;
+      },
+    );
+  }
+}
