@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:verify_certif_app/utils/constants.dart';
+import 'package:verify_certif_app/services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -12,6 +13,7 @@ class _LoginScreenState extends State<LoginScreen> {
   late TextEditingController _usernameController;
   late TextEditingController _passwordController;
   final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -29,8 +31,34 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _handleLogin() {
     if (_formKey.currentState!.validate()) {
-      // Navigate to dashboard
-      Navigator.of(context).pushReplacementNamed('/dashboard');
+      _performLogin();
+    }
+  }
+
+  Future<void> _performLogin() async {
+    setState(() => _isLoading = true);
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text.trim();
+    try {
+      final res = await AuthService.login(username, password);
+      if (res['success'] == true) {
+        // Login succeeded and user saved in SharedPreferences by AuthService
+        if (!mounted) return;
+        Navigator.of(context).pushReplacementNamed('/dashboard');
+      } else {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(res['message'] ?? 'Login failed')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${e.toString()}')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -167,7 +195,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24.0),
                         child: ElevatedButton(
-                          onPressed: _handleLogin,
+                          onPressed: _isLoading ? null : _handleLogin,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
                             foregroundColor: AppColors.primary,
@@ -177,13 +205,22 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             elevation: 0,
                           ),
-                          child: Text(
-                            'Login',
-                            style: AppTextStyles.button.copyWith(
-                              color: AppColors.primary,
-                              fontSize: 16,
-                            ),
-                          ),
+                          child: _isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Color(0xFF5865F2),
+                                  ),
+                                )
+                              : Text(
+                                  'Login',
+                                  style: AppTextStyles.button.copyWith(
+                                    color: AppColors.primary,
+                                    fontSize: 16,
+                                  ),
+                                ),
                         ),
                       ),
                     ],

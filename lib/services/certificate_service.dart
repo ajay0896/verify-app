@@ -4,10 +4,10 @@ import 'package:verify_certif_app/models/certificate.dart';
 
 class CertificateService {
   // Untuk running di Chrome (localhost):
-  // static const String baseUrl = 'http://localhost/verify-app/api';
+  static const String baseUrl = 'http://localhost/verify-app/api';
   
   // Untuk running di Mobile Device (ganti dengan IP komputer):
-  static const String baseUrl = 'https://12a250b983b1.ngrok-free.app/verify-app/api';
+  // static const String baseUrl = 'https://12a250b983b1.ngrok-free.app/verify-app/api';
 
   /// Verify certificate by hash via API
   /// Returns Certificate if successful, throws exception if failed
