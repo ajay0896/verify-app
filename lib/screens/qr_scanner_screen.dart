@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:verify_certif_app/utils/constants.dart';
 import 'package:verify_certif_app/services/certificate_service.dart';
+import 'package:verify_certif_app/screens/verification_failed_screen.dart';
 import 'dart:convert';
 
 class QRScannerScreen extends StatefulWidget {
@@ -94,18 +95,15 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
     } catch (e) {
       print('❌ Verification failed: $e');
 
-      setState(() {
-        isScanning = false;
-        hasScanned = false;
-        lastScannedValue = null;
-      });
-
-      // Resume camera
-      await cameraController.start();
-
       if (mounted) {
-        // Show error dialog
-        _showErrorDialog(e.toString());
+        // Navigate to verification failed screen
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => VerificationFailedScreen(
+              errorMessage: e.toString(),
+            ),
+          ),
+        );
       }
     }
   }

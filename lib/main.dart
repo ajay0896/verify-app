@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:verify_certif_app/screens/login_screen.dart';
 import 'package:verify_certif_app/screens/dashboard_screen.dart';
 import 'package:verify_certif_app/screens/qr_scanner_screen.dart';
-import 'package:verify_certif_app/screens/certificate_detail_screen.dart';
+import 'package:verify_certif_app/screens/certificate_detail_screen_v2.dart';
+import 'package:verify_certif_app/screens/wallet_screen.dart';
 import 'package:verify_certif_app/models/certificate.dart';
 
 void main() {
@@ -26,6 +27,7 @@ class MainApp extends StatelessWidget {
         '/login': (context) => const LoginScreen(),
         '/dashboard': (context) => const DashboardScreen(),
         '/qr-scanner': (context) => const QRScannerScreen(),
+        '/wallet': (context) => const WalletScreen(),
       },
       onGenerateRoute: (settings) {
         // Handle dynamic routes with arguments
