@@ -89,10 +89,8 @@ Agar HP atau Emulator bisa terhubung ke server localhost di laptop, Anda **harus
 // static const String baseUrl = 'http://localhost/api-pab/';
 
 // ✅ BENAR (Ganti 192.168.1.XX dengan IP Laptop Anda)
-static const String baseUrl = '[http://192.168.1.15/api-pab/](http://192.168.1.15/api-pab/)';
-
-
-
+static const String baseUrl = '[http://192.168.1.15/api-pab/](http://192.168.1.15/api-pab/)'; 
+ ```
 
 ## 📂 Struktur Folder Project
 
@@ -131,7 +129,7 @@ lib/
 │   └── result_card.dart
 │
 └── main.dart           # Titik awal aplikasi (Entry Point)
-
+ ```
 
 ## 👥 Tim Pengembang
 
