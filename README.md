@@ -1,76 +1,145 @@
 # 📱 CertiVerify Mobile App
 
-![Flutter](https://img.shields.io/badge/Flutter-3.0%2B-blue) ![Dart](https://img.shields.io/badge/Dart-3.0%2B-blue) ![Status](https://img.shields.io/badge/Status-Development-orange) ![License](https://img.shields.io/badge/License-MIT-green)
+![Flutter](https://img.shields.io/badge/Flutter-3.0%2B-blue) ![Dart](https://img.shields.io/badge/Dart-3.0%2B-blue) ![Backend](https://img.shields.io/badge/Backend-PHP%20Native-orange) ![Status](https://img.shields.io/badge/Status-Development-green)
 
-**CertiVerify** adalah aplikasi mobile berbasis Flutter untuk memverifikasi keaslian sertifikat digital menggunakan pemindaian **QR Code** dan algoritma **SHA-256**. Aplikasi ini dikembangkan untuk mendukung **SDG 4 (Quality Education)** dengan mencegah pemalsuan dokumen akademik.
+**CertiVerify** adalah aplikasi mobile berbasis Flutter untuk memverifikasi keaslian sertifikat digital menggunakan pemindaian **QR Code** dan algoritma **SHA-256**. Aplikasi ini dikembangkan sebagai tugas *Project Based Learning (PBL)* untuk mendukung **SDG 4 (Quality Education)** dengan mencegah pemalsuan dokumen akademik.
 
-> **Catatan:** Repository ini hanya berisi *Source Code* aplikasi Mobile (Frontend). Backend (API & Web Generator) berjalan terpisah menggunakan PHP Native & MySQL.
+> ⚠️ **PENTING:** Repository ini hanya berisi *Source Code* aplikasi Mobile (Frontend). Backend (API & Web Generator) berada di repository terpisah dan wajib diinstall agar aplikasi dapat berjalan.
 
 ---
 
 ## ✨ Fitur Utama
-Aplikasi ini memiliki fitur **CRUD** dan **Verifikasi**:
+Aplikasi ini menerapkan konsep **CRUD** dan **Verifikasi Digital**:
 
 * **🔐 Autentikasi:** Login dan Register pengguna mobile.
-* **📷 Scan QR Code:** Memindai QR pada sertifikat fisik/digital.
-* **✅ Verifikasi Real-time:** Mencocokkan hash sertifikat dengan database server via API.
-* **b💾 Dompet Sertifikat (Create/Read):** Menyimpan riwayat sertifikat yang valid ke dalam akun pengguna.
-* **🗑️ Manajemen Data (Delete):** Menghapus sertifikat yang tersimpan.
-* **👤 Profil Pengguna (Update):** Mengelola biodata dan foto profil.
+* **📷 Scan QR Code:** Memindai QR pada sertifikat fisik/digital untuk validasi.
+* **✅ Verifikasi Real-time:** Mencocokkan hash sertifikat dengan database server via REST API.
+* **💾 Dompet Sertifikat (Create & Read):** Menyimpan sertifikat yang valid ke dalam akun pengguna.
+* **🗑️ Manajemen Data (Delete):** Menghapus sertifikat yang tersimpan di dompet.
+* **👤 Profil Pengguna (Update):** Mengelola biodata, email, dan foto profil.
 
 ---
 
 ## 🛠️ Teknologi yang Digunakan
 
-* **Frontend:** Flutter (Dart)
-* **Backend:** PHP Native (terpisah)
-* **Database:** MySQL (terpisah)
-* **State Management:** `setState` (Sederhana untuk tugas PBL)
-* **Packages Kunci:**
-    * `mobile_scanner`: Untuk fitur kamera QR.
-    * `http`: Untuk komunikasi dengan REST API.
-    * `shared_preferences`: Untuk menyimpan sesi login lokal.
-    * `google_fonts`: Untuk tipografi UI.
+| Komponen | Teknologi | Keterangan |
+| :--- | :--- | :--- |
+| **Frontend** | Flutter (Dart) | UI/UX Mobile App |
+| **Backend** | PHP Native | REST API & Web Generator |
+| **Database** | MySQL | Penyimpanan Data User & Sertifikat |
+| **Library** | Mobile Scanner | Fitur Kamera QR |
+| **Networking** | HTTP Package | Koneksi ke API |
 
 ---
 
-## 🚀 Cara Menjalankan Project (Instalasi)
+## 🚀 Panduan Instalasi (Step-by-Step)
 
-### 1. Prasyarat Backend (Wajib Disiapkan Dulu)
-Karena aplikasi ini butuh data, pastikan Backend sudah jalan:
-1.  Pastikan **XAMPP/Laragon** aktif (Apache & MySQL).
-2.  Import file database (`db_certiverify.sql`) ke phpMyAdmin.
-3.  Pastikan folder API PHP Anda bisa diakses di browser (contoh: `http://localhost/certiverify-api/`).
+Untuk menjalankan project ini, Anda harus menyiapkan **Backend** terlebih dahulu, baru kemudian **Mobile App**.
 
-### 2. Instalasi Aplikasi Mobile
-1.  **Clone** repository ini:
+### 1. Instalasi Backend API (Wajib)
+
+Aplikasi mobile membutuhkan server lokal. Kami menggunakan repository `api-pab` untuk backend.
+
+1.  **Siapkan Web Server:** Pastikan **XAMPP** (Apache & MySQL) atau **Laragon** sudah aktif.
+2.  **Masuk ke Folder Root Server:**
+    Buka terminal (CMD/Git Bash) dan arahkan ke folder server Anda:
+    * *Pengguna XAMPP:* `cd C:\xampp\htdocs`
+    * *Pengguna Laragon:* `cd C:\laragon\www`
+3.  **Clone Repository API:**
+    Download source code backend ke dalam folder tersebut:
     ```bash
-    git clone [https://github.com/username-anda/certiverify-mobile.git](https://github.com/username-anda/certiverify-mobile.git)
+    git clone [https://github.com/ajay0896/api-pab.git](https://github.com/ajay0896/api-pab.git)
     ```
-2.  Masuk ke folder project:
+4.  **Setup Database:**
+    * Buka **phpMyAdmin** (`http://localhost/phpmyadmin`).
+    * Buat database baru (misal: `db_certiverify`). *Cek file `koneksi.php` di folder api-pab untuk nama database yang tepat.*
+    * Import file `.sql` yang terdapat di dalam folder `api-pab` yang baru saja di-clone.
+5.  **Tes API:**
+    Buka browser dan akses `http://localhost/api-pab/`. Jika folder terbuka atau muncul pesan JSON, backend siap.
+
+---
+
+### 2. Instalasi Aplikasi Mobile (Flutter)
+
+1.  **Clone Repository Mobile:**
+    ```bash
+    git clone [https://github.com/USERNAME_ANDA/certiverify-mobile.git](https://github.com/USERNAME_ANDA/certiverify-mobile.git)
+    ```
+2.  **Masuk ke Folder Project:**
     ```bash
     cd certiverify-mobile
     ```
-3.  Install dependencies:
+3.  **Install Dependencies:**
     ```bash
     flutter pub get
     ```
 
 ---
 
-## 🔗 Konfigurasi Koneksi API (PENTING!)
+## 🔗 Konfigurasi Koneksi (PENTING!)
 
-Agar aplikasi di HP/Emulator bisa "berbicara" dengan XAMPP di laptop, Anda **TIDAK BISA** menggunakan `localhost`. Ikuti langkah ini:
+Agar HP atau Emulator bisa terhubung ke server localhost di laptop, Anda **harus mengubah URL API**. `localhost` tidak akan berfungsi di HP.
 
 1.  Buka Command Prompt (CMD) di laptop, ketik: `ipconfig`.
-2.  Cari **IPv4 Address** (contoh: `192.168.1.10`).
-3.  Buka file konfigurasi di project Flutter:
-    📂 **`lib/utils/constants.dart`** (atau `lib/services/api_service.dart`)
-4.  Ubah variabel `baseUrl` sesuai IP laptop Anda:
+2.  Catat **IPv4 Address** (contoh: `192.168.1.15`).
+3.  Buka project Flutter, edit file **`lib/utils/constants.dart`** (atau `lib/services/api_service.dart`):
 
 ```dart
-// ❌ JANGAN PAKAI INI (Hanya jalan di Simulator iOS/Android Emulator tertentu)
-// static const String baseUrl = 'http://localhost/certiverify-api/';
+// ❌ SALAH (Hanya jalan di browser laptop)
+// static const String baseUrl = 'http://localhost/api-pab/';
 
-// ✅ GANTI DENGAN INI (Sesuaikan dengan IP Laptop Anda)
-static const String baseUrl = '[http://192.168.1.10/certiverify-api/](http://192.168.1.10/certiverify-api/)';
+// ✅ BENAR (Ganti 192.168.1.XX dengan IP Laptop Anda)
+static const String baseUrl = '[http://192.168.1.15/api-pab/](http://192.168.1.15/api-pab/)';
+
+
+
+
+## 📂 Struktur Folder Project
+
+Berikut adalah gambaran struktur direktori pada *source code* aplikasi mobile ini:
+
+```text
+lib/
+├── models/             # Representasi data (Class User, Class Sertifikat)
+│   ├── user_model.dart
+│   └── certificate_model.dart
+│
+├── screens/            # Halaman Antarmuka (UI)
+│   ├── auth/           # Folder khusus login/register
+│   │   ├── login_screen.dart
+│   │   └── register_screen.dart
+│   ├── dashboard/      # Halaman utama
+│   │   └── dashboard_screen.dart
+│   ├── scanner/        # Fitur kamera QR
+│   │   └── scan_screen.dart
+│   ├── wallet/         # Fitur dompet/list sertifikat
+│   │   └── wallet_screen.dart
+│   └── profile/        # Halaman profil user
+│       └── profile_screen.dart
+│
+├── services/           # Logika komunikasi ke API (HTTP Request)
+│   ├── auth_service.dart
+│   └── api_service.dart
+│
+├── utils/              # Konfigurasi global
+│   ├── constants.dart  # Menyimpan URL API & Warna Aplikasi
+│   └── theme.dart      # Mengatur tema teks/font
+│
+├── widgets/            # Komponen UI yang bisa dipakai ulang
+│   ├── custom_button.dart
+│   ├── input_field.dart
+│   └── result_card.dart
+│
+└── main.dart           # Titik awal aplikasi (Entry Point)
+
+
+## 👥 Tim Pengembang
+
+Project ini dikembangkan oleh **Kelompok 4** sebagai bagian dari tugas *Project Based Learning (PBL)* Mata Kuliah Pemrograman Aplikasi Bergerak.
+
+| No | Nama Mahasiswa | NIM | Peran (Role) |
+| :---: | :--- | :--- | :--- |
+| 1. | **[FAJAR & Putra]** | [NIM Anda] | **Backend Engineer**<br>*(Setup Database, API PHP, & Web Generator)* |
+| 2. | **[FAJAR & Bintang]** | [NIM Anda] | **UI/UX Designer**<br>*(Desain Figma, Slicing Asset, & Styling Widget)* |
+| 3. | **[ANDREAS]** | [NIM Anda] | **Mobile Developer**<br>*(Integrasi Logic, Fitur Kamera, & State Management)* |
+| 4. | **[BINTANG & ANDREAS]** | [NIM Anda] | **QA & Technical Writer**<br>*(Testing Blackbox, Dokumentasi README, & Artikel Ilmiah)* |
