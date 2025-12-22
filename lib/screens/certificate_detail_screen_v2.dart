@@ -3,11 +3,39 @@ import 'package:verify_certif_app/utils/constants.dart';
 import 'package:verify_certif_app/models/certificate.dart';
 import 'package:verify_certif_app/services/wallet_service.dart';
 
-class CertificateDetailScreen extends StatelessWidget {
+class CertificateDetailScreen extends StatefulWidget {
   final Certificate certificate;
 
   const CertificateDetailScreen({Key? key, required this.certificate})
     : super(key: key);
+
+  @override
+  State<CertificateDetailScreen> createState() =>
+      _CertificateDetailScreenState();
+}
+
+class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
+  bool _isInWallet = false;
+  bool _isCheckingWallet = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkIfInWallet();
+  }
+
+  Future<void> _checkIfInWallet() async {
+    final inWallet = await WalletService.isInWallet(
+      widget.certificate.kodeUnikHash,
+    );
+
+    if (mounted) {
+      setState(() {
+        _isInWallet = inWallet;
+        _isCheckingWallet = false;
+      });
+    }
+  }
 
   void _showSaveDialog(BuildContext context) {
     final categoryController = TextEditingController();
@@ -85,7 +113,7 @@ class CertificateDetailScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  certificate.namaKegiatan,
+                                  widget.certificate.namaKegiatan,
                                   style: AppTextStyles.body.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -117,7 +145,7 @@ class CertificateDetailScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          certificate.namaPeserta,
+                          widget.certificate.namaPeserta,
                           style: AppTextStyles.subheading,
                         ),
                       ],
@@ -134,7 +162,7 @@ class CertificateDetailScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          certificate.tanggalKegiatan,
+                          widget.certificate.tanggalKegiatan,
                           style: AppTextStyles.subheading,
                         ),
                       ],
@@ -188,7 +216,7 @@ class CertificateDetailScreen extends StatelessWidget {
 
                           // Save to wallet
                           final result = await WalletService.saveCertificate(
-                            kodeUnikHash: certificate.kodeUnikHash,
+                            kodeUnikHash: widget.certificate.kodeUnikHash,
                             kategoriPersonal: category,
                           );
 
@@ -198,6 +226,10 @@ class CertificateDetailScreen extends StatelessWidget {
                           // Show result
                           if (context.mounted) {
                             if (result['status'] == 'success') {
+                              // Update state
+                              setState(() {
+                                _isInWallet = true;
+                              });
                               _showSuccessDialog(context);
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -375,50 +407,54 @@ class CertificateDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     // Ownership Badge
-                    if (certificate.ownershipMessage != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: certificate.isOwner
-                              ? const Color(0xFFE8F5E9)
-                              : const Color(0xFFFFF3E0),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: certificate.isOwner
-                                ? const Color(0xFF4CAF50)
-                                : const Color(0xFFFF9800),
-                            width: 1,
+                    if (widget.certificate.ownershipMessage != null)
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
                           ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              certificate.isOwner
-                                  ? Icons.person
-                                  : Icons.info_outline,
-                              size: 16,
-                              color: certificate.isOwner
+                          decoration: BoxDecoration(
+                            color: widget.certificate.isOwner
+                                ? const Color(0xFFE8F5E9)
+                                : const Color(0xFFFFF3E0),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: widget.certificate.isOwner
                                   ? const Color(0xFF4CAF50)
                                   : const Color(0xFFFF9800),
+                              width: 1,
                             ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                certificate.ownershipMessage!,
-                                style: AppTextStyles.caption.copyWith(
-                                  color: certificate.isOwner
-                                      ? const Color(0xFF2E7D32)
-                                      : const Color(0xFFE65100),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                textAlign: TextAlign.center,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                widget.certificate.isOwner
+                                    ? Icons.person
+                                    : Icons.info_outline,
+                                size: 16,
+                                color: widget.certificate.isOwner
+                                    ? const Color(0xFF4CAF50)
+                                    : const Color(0xFFFF9800),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  widget.certificate.ownershipMessage!,
+                                  style: AppTextStyles.caption.copyWith(
+                                    color: widget.certificate.isOwner
+                                        ? const Color(0xFF2E7D32)
+                                        : const Color(0xFFE65100),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     const SizedBox(height: 8),
@@ -437,50 +473,93 @@ class CertificateDetailScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoRow('Nama Peserta', certificate.namaPeserta),
+                    _buildInfoRow(
+                      'Nama Peserta',
+                      widget.certificate.namaPeserta,
+                    ),
                     const SizedBox(height: 16),
-                    _buildInfoRow('Kegiatan', certificate.namaKegiatan),
+                    _buildInfoRow('Kegiatan', widget.certificate.namaKegiatan),
                     const SizedBox(height: 16),
-                    _buildInfoRow('Tanggal', certificate.tanggalKegiatan),
+                    _buildInfoRow(
+                      'Tanggal',
+                      widget.certificate.tanggalKegiatan,
+                    ),
                     const SizedBox(height: 16),
-                    _buildInfoRow('Juara', certificate.juara ?? 'N/A'),
-                    if (certificate.nomorSertifikat != null) ...[
+                    _buildInfoRow('Juara', widget.certificate.juara ?? 'N/A'),
+                    if (widget.certificate.nomorSertifikat != null) ...[
                       const SizedBox(height: 16),
                       _buildInfoRow(
                         'No. Sertifikat',
-                        certificate.nomorSertifikat!,
+                        widget.certificate.nomorSertifikat!,
                       ),
                     ],
                     const SizedBox(height: 24),
 
-                    // Status Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.success.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            color: AppColors.success,
-                            size: 16,
+                    // Status Badges
+                    Row(
+                      children: [
+                        // Verified Badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
                           ),
+                          decoration: BoxDecoration(
+                            color: AppColors.success.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                color: AppColors.success,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Verified',
+                                style: AppTextStyles.body.copyWith(
+                                  color: AppColors.success,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (_isInWallet) ...[
                           const SizedBox(width: 8),
-                          Text(
-                            'Verified',
-                            style: AppTextStyles.body.copyWith(
-                              color: AppColors.success,
-                              fontWeight: FontWeight.w600,
+                          // In Wallet Badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.wallet,
+                                  color: AppColors.primary,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Di Dompet',
+                                  style: AppTextStyles.body.copyWith(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
                   ],
                 ),
@@ -492,29 +571,64 @@ class CertificateDetailScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Column(
                   children: [
-                    // Save to Wallet Button (only enabled if user owns certificate)
+                    // Save to Wallet Button
                     ElevatedButton(
-                      onPressed: certificate.isOwner
-                          ? () => _showSaveDialog(context)
-                          : null,
+                      onPressed: _isCheckingWallet
+                          ? null
+                          : (_isInWallet || !widget.certificate.isOwner)
+                          ? null
+                          : () => _showSaveDialog(context),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: _isInWallet
+                            ? Colors.grey[400]
+                            : AppColors.primary,
                         disabledBackgroundColor: Colors.grey[300],
                         minimumSize: const Size(double.infinity, 56),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: Text(
-                        certificate.isOwner
-                            ? 'Simpan ke Dompet'
-                            : 'Hanya Pemilik yang Bisa Menyimpan',
-                        style: AppTextStyles.button.copyWith(
-                          color: certificate.isOwner
-                              ? Colors.white
-                              : Colors.grey[600],
-                        ),
-                      ),
+                      child: _isCheckingWallet
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _isInWallet
+                                      ? Icons.check_circle
+                                      : !widget.certificate.isOwner
+                                      ? Icons.lock
+                                      : Icons.wallet,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    _isInWallet
+                                        ? 'Sudah Tersimpan di Dompet'
+                                        : !widget.certificate.isOwner
+                                        ? 'Hanya Pemilik yang Bisa Menyimpan'
+                                        : 'Simpan ke Dompet',
+                                    style: AppTextStyles.button.copyWith(
+                                      color: Colors.white,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
                     ),
                     const SizedBox(height: 16),
 

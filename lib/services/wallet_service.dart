@@ -113,4 +113,22 @@ class WalletService {
       return {'status': 'failed', 'message': 'Error: ${e.toString()}'};
     }
   }
+
+  /// Check if certificate is already in wallet
+  static Future<bool> isInWallet(String kodeUnikHash) async {
+    try {
+      final result = await getWalletList();
+
+      if (result['status'] == 'success') {
+        final certificates = result['data'] as List<dynamic>;
+        return certificates.any(
+          (cert) => cert['kode_unik_hash'] == kodeUnikHash,
+        );
+      }
+
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
 }

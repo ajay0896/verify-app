@@ -4,6 +4,7 @@ import 'package:verify_certif_app/utils/constants.dart';
 import 'package:verify_certif_app/widgets/bottom_nav_bar.dart';
 import 'package:verify_certif_app/services/auth_service.dart';
 import 'package:verify_certif_app/services/scan_history_service.dart';
+import 'package:verify_certif_app/models/certificate.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -257,7 +258,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Recent Certificates',
+              'Recent Scans',
               style: AppTextStyles.sectionTitle.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.bold,
@@ -349,7 +350,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: InkWell(
         onTap: () {
-          // TODO: Navigate to certificate detail
+          // Create Certificate object from scan data
+          final certificate = Certificate.fromJson(cert);
+
+          // Navigate to certificate detail
+          Navigator.of(
+            context,
+          ).pushNamed('/certificate-detail', arguments: certificate);
         },
         borderRadius: BorderRadius.circular(12),
         child: Padding(
