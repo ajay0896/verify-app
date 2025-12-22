@@ -7,6 +7,9 @@ class Certificate {
   final String? nomorSertifikat;
   final String? emailPeserta;
   final String? createdAt;
+  final int? userId;
+  final bool isOwner;
+  final String? ownershipMessage;
 
   Certificate({
     required this.kodeUnikHash,
@@ -17,6 +20,9 @@ class Certificate {
     this.nomorSertifikat,
     this.emailPeserta,
     this.createdAt,
+    this.userId,
+    this.isOwner = false,
+    this.ownershipMessage,
   });
 
   factory Certificate.fromJson(Map<String, dynamic> json) {
@@ -29,6 +35,9 @@ class Certificate {
       nomorSertifikat: json['nomor_sertifikat'],
       emailPeserta: json['email_peserta'],
       createdAt: json['created_at'],
+      userId: json['user_id'] != null ? (json['user_id'] as num).toInt() : null,
+      isOwner: json['is_owner'] ?? false,
+      ownershipMessage: json['ownership_message'],
     );
   }
 
@@ -42,6 +51,9 @@ class Certificate {
       'nomor_sertifikat': nomorSertifikat,
       'email_peserta': emailPeserta,
       'created_at': createdAt,
+      'user_id': userId,
+      'is_owner': isOwner,
+      'ownership_message': ownershipMessage,
     };
   }
 }

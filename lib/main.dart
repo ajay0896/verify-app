@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:verify_certif_app/screens/login_screen.dart';
+import 'package:verify_certif_app/screens/register_screen.dart';
 import 'package:verify_certif_app/screens/dashboard_screen.dart';
 import 'package:verify_certif_app/screens/qr_scanner_screen.dart';
 import 'package:verify_certif_app/screens/certificate_detail_screen_v2.dart';
 import 'package:verify_certif_app/screens/wallet_screen.dart';
+import 'package:verify_certif_app/screens/profile_screen.dart';
 import 'package:verify_certif_app/models/certificate.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  final initialRoute = prefs.getInt('user_id') != null ? '/dashboard' : '/login';
+  final initialRoute = prefs.getInt('user_id') != null
+      ? '/dashboard'
+      : '/login';
   runApp(MainApp(initialRoute: initialRoute));
 }
 
@@ -31,9 +35,11 @@ class MainApp extends StatelessWidget {
       initialRoute: initialRoute,
       routes: {
         '/login': (context) => const LoginScreen(),
+        '/register': (context) => const RegisterScreen(),
         '/dashboard': (context) => const DashboardScreen(),
         '/qr-scanner': (context) => const QRScannerScreen(),
         '/wallet': (context) => const WalletScreen(),
+        '/profile': (context) => const ProfileScreen(),
       },
       onGenerateRoute: (settings) {
         // Handle dynamic routes with arguments
