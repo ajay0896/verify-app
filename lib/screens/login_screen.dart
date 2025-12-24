@@ -131,75 +131,97 @@ class _LoginScreenState extends State<LoginScreen> {
                         key: _formKey,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                          child: Column(
+                            child: Column(
                             children: [
                               // Username Field
                               TextFormField(
-                                controller: _usernameController,
-                                decoration: InputDecoration(
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  hintText: 'Username',
-                                  hintStyle: AppTextStyles.body.copyWith(
-                                    color: AppColors.textSecondary,
-                                  ),
-                                  prefixIcon: const Icon(
-                                    Icons.person,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 16,
-                                  ),
+                              controller: _usernameController,
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: Colors.white,
+                                hintText: 'Username',
+                                hintStyle: AppTextStyles.body.copyWith(
+                                color: AppColors.textSecondary,
                                 ),
-                                style: AppTextStyles.body,
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Please enter your username';
-                                  }
-                                  return null;
-                                },
+                                prefixIcon: const Icon(
+                                Icons.person,
+                                color: AppColors.textSecondary,
+                                ),
+                                border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
+                                ),
+                              ),
+                              style: AppTextStyles.body,
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                return 'Please enter your username';
+                                }
+                                return null;
+                              },
                               ),
                               const SizedBox(height: 16),
 
                               // Password Field
-                              TextFormField(
-                                controller: _passwordController,
-                                obscureText: true,
-                                decoration: InputDecoration(
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  hintText: 'Password',
-                                  hintStyle: AppTextStyles.body.copyWith(
+                              ValueListenableBuilder<bool>(
+                              valueListenable: ValueNotifier<bool>(true),
+                              builder: (context, obscurePassword, _) {
+                                return StatefulBuilder(
+                                builder: (context, setState) {
+                                  return TextFormField(
+                                  controller: _passwordController,
+                                  obscureText: obscurePassword,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    hintText: 'Password',
+                                    hintStyle: AppTextStyles.body.copyWith(
                                     color: AppColors.textSecondary,
-                                  ),
-                                  prefixIcon: const Icon(
+                                    ),
+                                    prefixIcon: const Icon(
                                     Icons.lock,
                                     color: AppColors.textSecondary,
-                                  ),
-                                  border: OutlineInputBorder(
+                                    ),
+                                    suffixIcon: IconButton(
+                                    icon: Icon(
+                                      obscurePassword
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                      obscurePassword = !obscurePassword;
+                                      });
+                                    },
+                                    ),
+                                    border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide.none,
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 16,
                                     vertical: 16,
+                                    ),
                                   ),
-                                ),
-                                style: AppTextStyles.body,
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
+                                  style: AppTextStyles.body,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
                                     return 'Please enter your password';
-                                  }
-                                  if (value.length < 6) {
+                                    }
+                                    if (value.length < 6) {
                                     return 'Password must be at least 6 characters';
-                                  }
-                                  return null;
+                                    }
+                                    return null;
+                                  },
+                                  );
                                 },
+                                );
+                              },
                               ),
                             ],
                           ),

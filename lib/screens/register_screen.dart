@@ -94,11 +94,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
       backgroundColor: AppColors.primary,
       body: SafeArea(
         child: SingleChildScrollView(
-          child: SizedBox(
-            height:
-                MediaQuery.of(context).size.height -
-                MediaQuery.of(context).padding.top -
-                MediaQuery.of(context).padding.bottom,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.of(context).size.height -
+                  MediaQuery.of(context).padding.top -
+                  MediaQuery.of(context).padding.bottom,
+            ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -106,10 +107,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 40),
 
                 // Center Content
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                       // Shield Icon
                       const Icon(Icons.security, color: Colors.white, size: 80),
                       const SizedBox(height: 30),
@@ -394,7 +394,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ],
                   ),
-                ),
 
                 // Footer
                 Padding(
