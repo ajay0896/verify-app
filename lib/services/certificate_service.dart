@@ -56,8 +56,24 @@ class CertificateService {
       print('📡 API Response Status: ${response.statusCode}');
       print('📡 API Response Body: ${response.body}');
 
+      // Validasi response bukan HTML (error page)
+      if (response.body.trim().startsWith('<')) {
+        throw VerificationException(
+          message: 'Server returned HTML error. Check backend logs.',
+          code: 'INVALID_RESPONSE',
+        );
+      }
+
       if (response.statusCode == 200) {
-        final jsonData = jsonDecode(response.body);
+        late final jsonData;
+        try {
+          jsonData = jsonDecode(response.body);
+        } on FormatException catch (e) {
+          throw VerificationException(
+            message: 'Invalid JSON response: ${e.message}',
+            code: 'INVALID_JSON',
+          );
+        }
 
         // Check if API returned success
         if (jsonData['success'] == true ||
