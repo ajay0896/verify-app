@@ -276,7 +276,7 @@ flutter build apk --release
 ## 👨‍💼 Team & Contributors
 
 **Project:** PAB (Project Based Learning)  
-**Developer:** Ajay  
+**Developer:** KELOMPOK 4  
 **Status:** Active Development
 
 ---
