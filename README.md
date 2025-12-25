@@ -1,92 +1,300 @@
-# 📱 CertiVerify Mobile App
+# 📱 Verify Certificate App - Flutter
 
-![Flutter](https://img.shields.io/badge/Flutter-3.0%2B-blue) ![Dart](https://img.shields.io/badge/Dart-3.0%2B-blue) ![Backend](https://img.shields.io/badge/Backend-PHP%20Native-orange) ![Status](https://img.shields.io/badge/Status-Development-green)
+![Flutter](https://img.shields.io/badge/Flutter-3.0%2B-blue) ![Dart](https://img.shields.io/badge/Dart-3.0%2B-blue) ![Backend](https://img.shields.io/badge/Backend-PHP%20Native-orange) ![Status](https://img.shields.io/badge/Status-Active%20Development-green)
 
-**CertiVerify** adalah aplikasi mobile berbasis Flutter untuk memverifikasi keaslian sertifikat digital menggunakan pemindaian **QR Code** dan algoritma **SHA-256**. Aplikasi ini dikembangkan sebagai tugas *Project Based Learning (PBL)* untuk mendukung **SDG 4 (Quality Education)** dengan mencegah pemalsuan dokumen akademik.
+**Verify Certificate App** adalah aplikasi mobile berbasis **Flutter** untuk memverifikasi keaslian sertifikat digital menggunakan pemindaian **QR Code** dan validasi hash **SHA-256**. Aplikasi ini mendukung **verifikasi real-time**, **manajemen dompet sertifikat**, dan **profile management** dengan kemampuan multi-user yang terpisah per akun.
 
-> ⚠️ **PENTING:** Repository ini hanya berisi *Source Code* aplikasi Mobile (Frontend). Backend (API & Web Generator) berada di repository terpisah dan wajib diinstall agar aplikasi dapat berjalan.
+> ⚠️ **REQUIREMENT:** Aplikasi ini memerlukan **Backend API** (PHP + MySQL) yang berjalan di server lokal atau jaringan yang sama. Lihat [API_CONFIG_GUIDE.md](API_CONFIG_GUIDE.md) untuk setup.
 
 ---
 
 ## ✨ Fitur Utama
-Aplikasi ini menerapkan konsep **CRUD** dan **Verifikasi Digital**:
 
-* **🔐 Autentikasi:** Login dan Register pengguna mobile.
-* **📷 Scan QR Code:** Memindai QR pada sertifikat fisik/digital untuk validasi.
-* **✅ Verifikasi Real-time:** Mencocokkan hash sertifikat dengan database server via REST API.
-* **💾 Dompet Sertifikat (Create & Read):** Menyimpan sertifikat yang valid ke dalam akun pengguna.
-* **🗑️ Manajemen Data (Delete):** Menghapus sertifikat yang tersimpan di dompet.
-* **👤 Profil Pengguna (Update):** Mengelola biodata, email, dan foto profil.
-
----
-
-## 🛠️ Teknologi yang Digunakan
-
-| Komponen | Teknologi | Keterangan |
-| :--- | :--- | :--- |
-| **Frontend** | Flutter (Dart) | UI/UX Mobile App |
-| **Backend** | PHP Native | REST API & Web Generator |
-| **Database** | MySQL | Penyimpanan Data User & Sertifikat |
-| **Library** | Mobile Scanner | Fitur Kamera QR |
-| **Networking** | HTTP Package | Koneksi ke API |
+- 🔐 **Autentikasi:** Login & Register dengan validasi email
+- 📷 **Scan QR Code:** Pindai QR sertifikat untuk verifikasi real-time
+- ✅ **Verifikasi Sertifikat:** Cocokkan hash SHA-256 dengan database
+- 💾 **Dompet Sertifikat:** Simpan & kelola sertifikat terverifikasi per akun
+- 🗑️ **Manajemen Wallet:** Hapus sertifikat dari dompet dengan validasi ownership
+- 📱 **Scan History:** Riwayat scan tersimpan per user (bukan global)
+- 👤 **Profile Management:** Edit nama lengkap, username, bio, dan password
+- 🌐 **Multi-Platform Config:** Support LOCAL, SAME_NETWORK, dan PRODUCTION modes
 
 ---
 
-## 🚀 Panduan Instalasi (Step-by-Step)
+## 🛠️ Tech Stack
 
-Untuk menjalankan project ini, Anda harus menyiapkan **Backend** terlebih dahulu, baru kemudian **Mobile App**.
-
-### 1. Instalasi Backend API (Wajib)
-
-Aplikasi mobile membutuhkan server lokal. Kami menggunakan repository `api-pab` untuk backend.
-
-1.  **Siapkan Web Server:** Pastikan **XAMPP** (Apache & MySQL) atau **Laragon** sudah aktif.
-2.  **Masuk ke Folder Root Server:**
-    Buka terminal (CMD/Git Bash) dan arahkan ke folder server Anda:
-    * *Pengguna XAMPP:* `cd C:\xampp\htdocs`
-    * *Pengguna Laragon:* `cd C:\laragon\www`
-3.  **Clone Repository API:**
-    Download source code backend ke dalam folder tersebut:
-    ```bash
-    git clone [https://github.com/ajay0896/api-pab.git](https://github.com/ajay0896/api-pab.git)
-    ```
-4.  **Setup Database:**
-    * Buka **phpMyAdmin** (`http://localhost/phpmyadmin`).
-    * Buat database baru (misal: `db_certiverify`). *Cek file `koneksi.php` di folder api-pab untuk nama database yang tepat.*
-    * Import file `.sql` yang terdapat di dalam folder `api-pab` yang baru saja di-clone.
-5.  **Tes API:**
-    Buka browser dan akses `http://localhost/api-pab/`. Jika folder terbuka atau muncul pesan JSON, backend siap.
+| Komponen | Teknologi | Tujuan |
+|----------|-----------|--------|
+| **Frontend** | Flutter 3.0+ (Dart) | Mobile App UI/UX |
+| **Backend** | PHP Native | REST API |
+| **Database** | MySQL 5.7+ | User & Certificate Data |
+| **Auth** | BCrypt Password Hashing | Keamanan Login |
+| **QR** | Mobile Scanner Package | Kamera QR Code |
+| **Network** | HTTP Package | API Communication |
+| **Storage** | SharedPreferences | Local User Session |
 
 ---
 
-### 2. Instalasi Aplikasi Mobile (Flutter)
+## 📋 Project Structure
 
-1.  **Clone Repository Mobile:**
-    ```bash
-    git clone [https://github.com/USERNAME_ANDA/certiverify-mobile.git](https://github.com/USERNAME_ANDA/certiverify-mobile.git)
-    ```
-2.  **Masuk ke Folder Project:**
-    ```bash
-    cd certiverify-mobile
-    ```
-3.  **Install Dependencies:**
-    ```bash
-    flutter pub get
-    ```
+```
+lib/
+├── config/
+│   └── api_config.dart          # Centralized API configuration
+├── models/
+│   └── certificate.dart         # Certificate data model
+├── screens/
+│   ├── login_screen.dart
+│   ├── register_screen.dart
+│   ├── dashboard_screen.dart
+│   ├── qr_scanner_screen.dart
+│   ├── certificate_detail_screen.dart
+│   ├── wallet_screen.dart
+│   ├── profile_screen.dart
+│   └── edit_profile_screen.dart # NEW: Edit profile with bio
+├── services/
+│   ├── auth_service.dart        # Login/Register/Logout
+│   ├── certificate_service.dart # Certificate verification
+│   ├── wallet_service.dart      # Wallet CRUD operations
+│   ├── profile_service.dart     # Profile update API
+│   └── scan_history_service.dart # Per-user scan history
+├── widgets/
+│   └── bottom_nav_bar.dart      # Navigation bar
+└── utils/
+    └── constants.dart           # Colors, text styles, constants
+```
 
 ---
 
-## 🔗 Konfigurasi Koneksi (PENTING!)
+## 🚀 Installation & Setup
 
-Agar HP atau Emulator bisa terhubung ke server localhost di laptop, Anda **harus mengubah URL API**. `localhost` tidak akan berfungsi di HP.
+### Prerequisites
+- **Flutter 3.0+** ([Install Flutter](https://flutter.dev/docs/get-started/install))
+- **PHP 7.4+** with MySQL 5.7+ ([XAMPP](https://www.apachefriends.org/) or [Laragon](https://laragon.org/))
+- **Backend API** ([api-pab repository](https://github.com/ajay0896/api-pab))
 
-1.  Buka Command Prompt (CMD) di laptop, ketik: `ipconfig`.
-2.  Catat **IPv4 Address** (contoh: `192.168.1.15`).
-3.  Buka project Flutter, edit file **`lib/utils/constants.dart`** (atau `lib/services/api_service.dart`):
+### Step 1: Clone & Setup Backend API
+```bash
+# Navigate to your web server root
+cd C:\xampp\htdocs  # or C:\laragon\www
+
+# Clone API repository
+git clone https://github.com/ajay0896/api-pab.git
+cd api-pab
+
+# Setup database in phpMyAdmin (http://localhost/phpmyadmin)
+# Create database 'db_pab' and import SQL file
+```
+
+### Step 2: Clone & Setup Mobile App
+```bash
+# Clone this repository
+git clone https://github.com/ajay0896/verify_certif_app.git
+cd verify_certif_app
+
+# Install dependencies
+flutter pub get
+
+# Create/Update API config (see below)
+```
+
+### Step 3: Configure API Connection (IMPORTANT!)
+Edit **`lib/config/api_config.dart`**:
 
 ```dart
-// ❌ SALAH (Hanya jalan di browser laptop)
-// static const String baseUrl = 'http://localhost/api-pab/';
+class ApiConfig {
+  // Choose API mode
+  static const API_MODE currentMode = API_MODE.SAME_NETWORK;
+  
+  // Replace with your laptop's IPv4 address
+  static const String laptopIP = '192.168.X.X';
+  
+  // Rest is automatic
+}
+```
 
-// ✅ BENAR (Ganti 192.168.1.XX dengan IP Laptop Anda)
-static const String baseUrl = '[http://192.168.1.15/api-pab/](http://192.168.1.15/api-pab/)';
+**How to get your laptop's IP:**
+```bash
+# Windows (CMD)
+ipconfig
+
+# Mac/Linux (Terminal)
+ifconfig
+```
+
+📖 **Full setup guide:** See [API_CONFIG_GUIDE.md](API_CONFIG_GUIDE.md)
+
+---
+
+## 🎯 API Modes
+
+### 1. **LOCAL** (Browser/Emulator on Same Computer)
+```dart
+static const API_MODE currentMode = API_MODE.LOCAL;
+```
+- Browser: `http://localhost/api-pab/api`
+- Android Emulator: `http://10.0.2.2/api-pab/api`
+- iOS Simulator: `http://localhost/api-pab/api`
+
+### 2. **SAME_NETWORK** ⭐ Recommended for HP
+```dart
+static const API_MODE currentMode = API_MODE.SAME_NETWORK;
+static const String laptopIP = '192.168.1.100';
+```
+- HP & laptop on same WiFi
+- URL: `http://192.168.1.100/api-pab/api`
+
+### 3. **PRODUCTION** (Online Server)
+```dart
+static const API_MODE currentMode = API_MODE.PRODUCTION;
+```
+- Deploy to online server
+- URL: `https://api.yourdomain.com/api-pab/api`
+
+---
+
+## 🧪 Running the App
+
+### Run on Browser
+```bash
+flutter run -d chrome
+```
+
+### Run on Android Emulator
+```bash
+flutter run
+```
+
+### Build APK for Physical Device
+```bash
+flutter build apk --release
+# File location: build/app/outputs/flutter-apk/app-release.apk
+```
+
+### Hot Reload During Development
+```bash
+# While running with flutter run, press:
+# R - Hot reload
+# r - Hot restart
+# q - Quit
+```
+
+---
+
+## 🔑 Key Features Explained
+
+### 1. Centralized API Configuration
+- **Single file to change:** `lib/config/api_config.dart`
+- **Support 3 modes:** LOCAL, SAME_NETWORK, PRODUCTION
+- **Auto-detect platform:** Web, Android, iOS
+
+### 2. Per-User Scan History
+- Each user has isolated scan history (not shared globally)
+- History stored with `scan_history_{user_id}` key
+- Cleared on logout automatically
+
+### 3. Profile Management
+- Edit full name, username, bio
+- Change password securely
+- Bio loads correctly on login/logout
+- All changes reflected immediately
+
+### 4. Wallet Management
+- Save certificates with email validation
+- Delete certificates with ownership check
+- List saved certificates per user
+- Form-encoded + JSON fallback for POST requests
+
+### 5. Admin Features
+- Email validation before certificate generation
+- Prevents registration of non-existent emails
+- QR code generation with SHA-256 hashing
+
+---
+
+## 📱 User Flow
+
+```
+[Login/Register] 
+    ↓
+[Dashboard - Recent Scans]
+    ├─→ [QR Scanner] → [Certificate Detail] → [Save to Wallet]
+    ├─→ [Wallet] → [View/Delete Certificates]
+    └─→ [Profile] → [View/Edit Profile]
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### API Connection Issues
+**Problem:** "Cannot reach server" or timeout  
+**Solution:**
+1. Check IP in `ApiConfig.laptopIP` is correct
+2. Verify HP & laptop on same WiFi
+3. Check firewall allows port 80
+4. Test: `http://192.168.X.X/api-pab/api/verify.php` in browser
+
+### Bio Not Loading
+**Problem:** Bio field empty after login  
+**Solution:**
+- App auto-fetch bio on login (no extra action needed)
+- If still empty, clear app cache and re-login
+
+### Per-User History Not Working
+**Problem:** See another user's scan history  
+**Solution:**
+- Clear SharedPreferences: Settings → Apps → Clear Storage
+- Or uninstall & reinstall app
+
+---
+
+## 📚 API Endpoints Used
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| POST | `/auth.php` | Login/Register (includes bio field) |
+| POST | `/verify.php` | Verify certificate by QR hash |
+| POST | `/wallet_save.php` | Save certificate to wallet |
+| GET | `/wallet_list.php` | List wallet certificates |
+| POST | `/wallet_list.php` | Delete from wallet |
+| POST | `/update_profile.php` | Update user profile |
+
+---
+
+## 🔐 Security Notes
+
+- ✅ Passwords hashed with BCrypt
+- ✅ Email validation before certificate generation
+- ✅ User ownership validation on wallet delete
+- ✅ Per-user data isolation (scan history, wallet)
+- ⚠️ API runs on HTTP (localhost assumed)
+- ⚠️ For production: Use HTTPS and proper authentication
+
+---
+
+## 👨‍💼 Team & Contributors
+
+**Project:** PAB (Project Based Learning)  
+**Developer:** Ajay  
+**Status:** Active Development
+
+---
+
+## 📄 License
+
+This project is part of an academic assignment. Feel free to use for educational purposes.
+
+---
+
+## 📞 Support
+
+For issues or questions:
+1. Check [API_CONFIG_GUIDE.md](API_CONFIG_GUIDE.md) first
+2. Review app logs: `flutter run` console
+3. Check backend logs in PHP server
+
+---
+
+**Last Updated:** December 26, 2025  
+**Version:** 1.0.0
