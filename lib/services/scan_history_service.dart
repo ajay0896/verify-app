@@ -3,13 +3,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:verify_certif_app/models/certificate.dart';
 
 class ScanHistoryService {
-  static const String _historyKey = 'scan_history';
+  static const String _historyKeyPrefix = 'scan_history_';
   static const int _maxHistoryItems = 10;
+
+  /// Get history key for specific user
+  static String _getHistoryKey(int userId) {
+    return '$_historyKeyPrefix$userId';
+  }
 
   /// Save scanned certificate to history with timestamp
   static Future<void> addToHistory(Certificate certificate) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getInt('user_id');
+
+      if (userId == null) {
+        print('Error: user_id not found in preferences');
+        return;
+      }
+
       final history = await getHistory();
 
       // Create history item with timestamp
@@ -22,8 +34,6 @@ class ScanHistoryService {
           'juara': certificate.juara,
           'nomor_sertifikat': certificate.nomorSertifikat,
           'email_peserta': certificate.emailPeserta,
-          'is_owner': certificate.isOwner,
-          'ownership_message': certificate.ownershipMessage,
         },
         'scan_time': DateTime.now().toIso8601String(),
       };
@@ -42,18 +52,25 @@ class ScanHistoryService {
         history.removeRange(_maxHistoryItems, history.length);
       }
 
-      // Save to preferences
-      await prefs.setString(_historyKey, jsonEncode(history));
+      // Save to preferences with user-specific key
+      await prefs.setString(_getHistoryKey(userId), jsonEncode(history));
     } catch (e) {
       print('Error saving scan history: $e');
     }
   }
 
-  /// Get scan history
+  /// Get scan history for current user
   static Future<List<Map<String, dynamic>>> getHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final historyJson = prefs.getString(_historyKey);
+      final userId = prefs.getInt('user_id');
+
+      if (userId == null) {
+        print('Error: user_id not found in preferences');
+        return [];
+      }
+
+      final historyJson = prefs.getString(_getHistoryKey(userId));
 
       if (historyJson == null || historyJson.isEmpty) {
         return [];
@@ -67,11 +84,18 @@ class ScanHistoryService {
     }
   }
 
-  /// Clear all history
+  /// Clear all history for current user
   static Future<void> clearHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_historyKey);
+      final userId = prefs.getInt('user_id');
+
+      if (userId == null) {
+        print('Error: user_id not found in preferences');
+        return;
+      }
+
+      await prefs.remove(_getHistoryKey(userId));
     } catch (e) {
       print('Error clearing scan history: $e');
     }

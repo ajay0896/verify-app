@@ -199,6 +199,19 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () async {
+                          // Ensure certificate has an email for ownership validation
+                          final certEmail = widget.certificate.emailPeserta ?? '';
+                          if (certEmail.trim().isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Email peserta tidak tersedia. Tidak dapat menyimpan ke dompet.'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
+
+                          
                           final category =
                               categoryController.text.trim().isEmpty
                               ? 'Umum'
@@ -218,6 +231,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                           final result = await WalletService.saveCertificate(
                             kodeUnikHash: widget.certificate.kodeUnikHash,
                             kategoriPersonal: category,
+                            emailPeserta: widget.certificate.emailPeserta ?? '',
                           );
 
                           // Close loading

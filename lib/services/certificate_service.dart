@@ -1,29 +1,11 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'dart:io';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:verify_certif_app/models/certificate.dart';
 import 'package:verify_certif_app/services/scan_history_service.dart';
+import 'package:verify_certif_app/config/api_config.dart';
 
 class CertificateService {
-  // Get the appropriate base URL based on platform
-  static String get baseUrl {
-    if (kIsWeb) {
-      // Running on web (Chrome, Firefox, etc.)
-      return 'http://localhost/api-pab/api';
-    } else if (Platform.isAndroid) {
-      // Android physical device - use computer's WiFi IP address
-      return 'http://192.168.100.253/api-pab/api';
-    } else if (Platform.isIOS) {
-      // iOS physical device - use computer's WiFi IP address
-      return 'http://192.168.100.253/api-pab/api';
-    } else {
-      // Fallback for other platforms
-      return 'http://localhost/api-pab/api';
-    }
-  }
-
   /// Verify certificate by hash via API
   /// Returns Certificate if successful, throws exception if failed
   static Future<Certificate> verifyCertificate(String hash) async {
@@ -41,7 +23,7 @@ class CertificateService {
 
       final response = await http
           .post(
-            Uri.parse('$baseUrl/verify.php'),
+            Uri.parse('${ApiConfig.baseUrl}/verify.php'),
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
