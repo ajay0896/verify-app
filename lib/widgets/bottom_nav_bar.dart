@@ -6,10 +6,10 @@ class AppBottomNavigationBar extends StatelessWidget {
   final Function(int) onItemTapped;
 
   const AppBottomNavigationBar({
-    Key? key,
+    super.key,
     required this.selectedIndex,
     required this.onItemTapped,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,18 +21,12 @@ class AppBottomNavigationBar extends StatelessWidget {
       unselectedItemColor: AppColors.textSecondary.withOpacity(0.5),
       elevation: 8,
       items: const [
-        BottomNavigationBarItem(
-          icon: Icon(Icons.home),
-          label: 'Home',
-        ),
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home1'),
         BottomNavigationBarItem(
           icon: Icon(Icons.wallet_giftcard),
           label: 'Wallet',
         ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.person),
-          label: 'Profile',
-        ),
+        BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
       ],
     );
   }
