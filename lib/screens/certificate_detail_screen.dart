@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:verify_certif_app/utils/constants.dart';
 import 'package:verify_certif_app/models/certificate.dart';
 import 'package:verify_certif_app/services/wallet_service.dart';
@@ -17,16 +18,54 @@ class CertificateDetailScreen extends StatefulWidget {
 class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
   bool _isInWallet = false;
   bool _isCheckingWallet = true;
+  late Certificate _certificate;
 
   @override
   void initState() {
     super.initState();
+    // Copy certificate and verify ownership based on current logged-in user
+    _certificate = widget.certificate;
+    _verifyOwnershipAndCheckWallet();
+  }
+
+  Future<void> _verifyOwnershipAndCheckWallet() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userEmail = prefs.getString('email');
+
+      // Update isOwner status berdasarkan email user yang login
+      if (userEmail != null && userEmail.isNotEmpty) {
+        final isOwner = _certificate.emailPeserta?.toLowerCase().trim() ==
+            userEmail.toLowerCase().trim();
+        
+        // Buat certificate baru dengan isOwner yang benar
+        _certificate = Certificate(
+          kodeUnikHash: _certificate.kodeUnikHash,
+          namaPeserta: _certificate.namaPeserta,
+          namaKegiatan: _certificate.namaKegiatan,
+          tanggalKegiatan: _certificate.tanggalKegiatan,
+          juara: _certificate.juara,
+          nomorSertifikat: _certificate.nomorSertifikat,
+          emailPeserta: _certificate.emailPeserta,
+          createdAt: _certificate.createdAt,
+          userId: _certificate.userId,
+          isOwner: isOwner,
+          ownershipMessage: isOwner
+              ? '✅ Ini adalah sertifikat Anda'
+              : '⚠️ Anda bukan pemilik sertifikat ini',
+        );
+      }
+    } catch (e) {
+      print('Error verifying ownership: $e');
+    }
+
+    // Check if already in wallet
     _checkIfInWallet();
   }
 
   Future<void> _checkIfInWallet() async {
     final inWallet = await WalletService.isInWallet(
-      widget.certificate.kodeUnikHash,
+      _certificate.kodeUnikHash,
     );
 
     if (mounted) {
@@ -113,7 +152,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  widget.certificate.namaKegiatan,
+                                  _certificate.namaKegiatan,
                                   style: AppTextStyles.body.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -145,7 +184,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          widget.certificate.namaPeserta,
+                          _certificate.namaPeserta,
                           style: AppTextStyles.subheading,
                         ),
                       ],
@@ -162,7 +201,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          widget.certificate.tanggalKegiatan,
+                          _certificate.tanggalKegiatan,
                           style: AppTextStyles.subheading,
                         ),
                       ],
@@ -200,7 +239,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                       child: ElevatedButton(
                         onPressed: () async {
                           // Ensure certificate has an email for ownership validation
-                          final certEmail = widget.certificate.emailPeserta ?? '';
+                          final certEmail = _certificate.emailPeserta ?? '';
                           if (certEmail.trim().isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -217,25 +256,29 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                               ? 'Umum'
                               : categoryController.text.trim();
 
-                          // Show loading
+                          // Close bottom sheet first
                           Navigator.pop(context);
+                          
+                          // Show loading dialog
                           showDialog(
                             context: context,
                             barrierDismissible: false,
-                            builder: (context) => const Center(
+                            builder: (loadingContext) => const Center(
                               child: CircularProgressIndicator(),
                             ),
                           );
 
                           // Save to wallet
                           final result = await WalletService.saveCertificate(
-                            kodeUnikHash: widget.certificate.kodeUnikHash,
+                            kodeUnikHash: _certificate.kodeUnikHash,
                             kategoriPersonal: category,
-                            emailPeserta: widget.certificate.emailPeserta ?? '',
+                            emailPeserta: _certificate.emailPeserta ?? '',
                           );
 
-                          // Close loading
-                          if (context.mounted) Navigator.pop(context);
+                          // Close loading dialog
+                          if (context.mounted) {
+                            Navigator.pop(context);
+                          }
 
                           // Show result
                           if (context.mounted) {
@@ -421,7 +464,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                     ),
                     const SizedBox(height: 12),
                     // Ownership Badge
-                    if (widget.certificate.ownershipMessage != null)
+                    if (_certificate.ownershipMessage != null)
                       Flexible(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -429,12 +472,12 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: widget.certificate.isOwner
+                            color: _certificate.isOwner
                                 ? const Color(0xFFE8F5E9)
                                 : const Color(0xFFFFF3E0),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: widget.certificate.isOwner
+                              color: _certificate.isOwner
                                   ? const Color(0xFF4CAF50)
                                   : const Color(0xFFFF9800),
                               width: 1,
@@ -444,20 +487,20 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                widget.certificate.isOwner
+                                _certificate.isOwner
                                     ? Icons.person
                                     : Icons.info_outline,
                                 size: 16,
-                                color: widget.certificate.isOwner
+                                color: _certificate.isOwner
                                     ? const Color(0xFF4CAF50)
                                     : const Color(0xFFFF9800),
                               ),
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
-                                  widget.certificate.ownershipMessage!,
+                                  _certificate.ownershipMessage!,
                                   style: AppTextStyles.caption.copyWith(
-                                    color: widget.certificate.isOwner
+                                    color: _certificate.isOwner
                                         ? const Color(0xFF2E7D32)
                                         : const Color(0xFFE65100),
                                     fontWeight: FontWeight.w600,
@@ -489,22 +532,22 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                   children: [
                     _buildInfoRow(
                       'Nama Peserta',
-                      widget.certificate.namaPeserta,
+                      _certificate.namaPeserta,
                     ),
                     const SizedBox(height: 16),
-                    _buildInfoRow('Kegiatan', widget.certificate.namaKegiatan),
+                    _buildInfoRow('Kegiatan', _certificate.namaKegiatan),
                     const SizedBox(height: 16),
                     _buildInfoRow(
                       'Tanggal',
-                      widget.certificate.tanggalKegiatan,
+                      _certificate.tanggalKegiatan,
                     ),
                     const SizedBox(height: 16),
-                    _buildInfoRow('Juara', widget.certificate.juara ?? 'N/A'),
-                    if (widget.certificate.nomorSertifikat != null) ...[
+                    _buildInfoRow('Juara', _certificate.juara ?? 'N/A'),
+                    if (_certificate.nomorSertifikat != null) ...[
                       const SizedBox(height: 16),
                       _buildInfoRow(
                         'No. Sertifikat',
-                        widget.certificate.nomorSertifikat!,
+                        _certificate.nomorSertifikat!,
                       ),
                     ],
                     const SizedBox(height: 24),
@@ -589,7 +632,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                     ElevatedButton(
                       onPressed: _isCheckingWallet
                           ? null
-                          : (_isInWallet || !widget.certificate.isOwner)
+                          : (_isInWallet || !_certificate.isOwner)
                           ? null
                           : () => _showSaveDialog(context),
                       style: ElevatedButton.styleFrom(
@@ -620,7 +663,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                                 Icon(
                                   _isInWallet
                                       ? Icons.check_circle
-                                      : !widget.certificate.isOwner
+                                      : !_certificate.isOwner
                                       ? Icons.lock
                                       : Icons.wallet,
                                   color: Colors.white,
@@ -630,7 +673,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                                   child: Text(
                                     _isInWallet
                                         ? 'Sudah Tersimpan di Dompet'
-                                        : !widget.certificate.isOwner
+                                        : !_certificate.isOwner
                                         ? 'Hanya Pemilik yang Bisa Menyimpan'
                                         : 'Simpan ke Dompet',
                                     style: AppTextStyles.button.copyWith(

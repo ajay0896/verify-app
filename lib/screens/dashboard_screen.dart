@@ -264,16 +264,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            if (_recentScans.isNotEmpty)
-              TextButton(
-                onPressed: () {
-                  // TODO: Navigate to full history
-                },
-                child: Text(
-                  'View All',
-                  style: AppTextStyles.body.copyWith(color: AppColors.primary),
-                ),
-              ),
+          
           ],
         ),
         const SizedBox(height: 16),

@@ -18,7 +18,7 @@ class ApiConfig {
   /// - Windows: buka CMD, ketik "ipconfig", lihat "IPv4 Address"
   /// - Mac/Linux: buka Terminal, ketik "ifconfig" atau "hostname -I"
   /// Contoh: 192.168.1.100
-  static const String laptopIP = '192.168.1.8'; // GANTI DENGAN IP LAPTOP ANDA
+  static const String laptopIP = '192.168.1.158'; // GANTI DENGAN IP LAPTOP ANDA 
 
   /// Port API (default 80 untuk HTTP, 443 untuk HTTPS)
   static const int apiPort = 80;
